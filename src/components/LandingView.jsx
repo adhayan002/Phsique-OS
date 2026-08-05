@@ -17,10 +17,12 @@ import {
   Zap,
 } from 'lucide-react';
 
-export function LandingView({ onSignInGoogle, onTryDemo }) {
+export function LandingView({ onSignInGoogle, onTryDemo, onStartDemo }) {
   const [activeSlide, setActiveSlide] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const [expandedCard, setExpandedCard] = useState(null);
+
+  const handleDemoClick = onTryDemo || onStartDemo;
 
   const SLIDES = [
     {
@@ -80,16 +82,16 @@ export function LandingView({ onSignInGoogle, onTryDemo }) {
       <div className="absolute bottom-0 right-0 w-[500px] h-[300px] bg-purple-900/10 blur-[120px] rounded-full pointer-events-none" />
 
       {/* Top Navbar */}
-      <header className="px-6 sm:px-8 py-5 flex items-center justify-between border-b border-white/10 relative z-20 max-w-7xl mx-auto w-full gap-4 sm:gap-6">
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#9b51e0] to-[#7b2cbf] text-white flex items-center justify-center font-unbounded font-black text-sm sm:text-base shadow-lg shadow-purple-500/30">
+      <header className="px-3.5 sm:px-8 py-3.5 sm:py-5 flex items-center justify-between border-b border-white/10 relative z-20 max-w-7xl mx-auto w-full gap-2 sm:gap-6">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#9b51e0] to-[#7b2cbf] text-white flex items-center justify-center font-unbounded font-black text-xs sm:text-base shadow-lg shadow-purple-500/30">
             P
           </div>
           <div className="min-w-0">
             <div className="font-unbounded text-[10px] sm:text-xs font-bold tracking-widest text-[#9b51e0] whitespace-nowrap">
               PHYSIQUE OS
             </div>
-            <div className="text-[9px] sm:text-[10px] text-zinc-400 font-sans tracking-wider whitespace-nowrap">
+            <div className="text-[8.5px] sm:text-[10px] text-zinc-400 font-sans tracking-wider whitespace-nowrap hidden min-[360px]:block max-w-[130px] sm:max-w-none truncate">
               AI Protocol & Budget Engine
             </div>
           </div>
@@ -109,9 +111,10 @@ export function LandingView({ onSignInGoogle, onTryDemo }) {
         </div>
 
         {/* Aceternity UI Top Nav Buttons */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <AceternityShimmerButton onClick={onTryDemo} icon={Play}>
-            Guest Demo
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <AceternityShimmerButton onClick={handleDemoClick} icon={Play}>
+            <span className="hidden min-[380px]:inline">Guest Demo</span>
+            <span className="min-[380px]:hidden">Demo</span>
           </AceternityShimmerButton>
 
           <AceternityMagicButton onClick={onSignInGoogle} icon={UserCheck}>
@@ -132,7 +135,7 @@ export function LandingView({ onSignInGoogle, onTryDemo }) {
             </div>
 
             <h1 className="font-unbounded text-3xl sm:text-4xl xl:text-5xl font-black text-zinc-100 leading-[1.15] tracking-tight">
-              Protocols Built With <span className="text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 via-purple-200 to-[#9b51e0]">Shadcn & Gemini.</span>
+              Protocols Built With <span className="text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 via-purple-200 to-[#9b51e0]">AI, Tailored to You</span>
             </h1>
 
             <p className="text-xs sm:text-sm text-zinc-400 font-sans leading-relaxed max-w-xl">

@@ -31,12 +31,12 @@ export function AceternityMagicButton({ children, onClick, className = '', icon:
   return (
     <button
       onClick={onClick}
-      className={`relative inline-flex h-9 sm:h-10 overflow-hidden rounded-xl p-[1px] focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-slate-900 group transition-transform active:scale-95 shrink-0 ${className}`}
+      className={`relative inline-flex h-8 sm:h-10 overflow-hidden rounded-xl p-[1px] focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-slate-900 group transition-transform active:scale-95 shrink-0 ${className}`}
       {...props}
     >
       <span className="absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#9b51e0_0%,#3b82f6_50%,#9b51e0_100%)]" />
-      <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-xl bg-[#09090b]/90 px-4 py-2 text-xs font-sans font-bold text-white backdrop-blur-3xl gap-2 group-hover:bg-[#121215]/80 transition-colors whitespace-nowrap">
-        {Icon && <Icon className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />}
+      <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-xl bg-[#09090b]/90 px-2.5 sm:px-4 py-1 sm:py-2 text-[11px] sm:text-xs font-sans font-bold text-white backdrop-blur-3xl gap-1.5 sm:gap-2 group-hover:bg-[#121215]/80 transition-colors whitespace-nowrap">
+        {Icon && <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-400 group-hover:scale-110 transition-transform" />}
         {children}
       </span>
     </button>
@@ -48,10 +48,10 @@ export function AceternityShimmerButton({ children, onClick, className = '', ico
   return (
     <button
       onClick={onClick}
-      className={`inline-flex h-9 sm:h-10 animate-shimmer items-center justify-center rounded-xl border border-white/10 bg-[linear-gradient(110deg,#09090b,45%,#1e1b4b,55%,#09090b)] bg-[length:200%_100%] px-4 py-2 text-xs font-sans font-semibold text-zinc-300 transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 gap-2 whitespace-nowrap shrink-0 shadow-sm ${className}`}
+      className={`inline-flex h-8 sm:h-10 animate-shimmer items-center justify-center rounded-xl border border-white/10 bg-[linear-gradient(110deg,#09090b,45%,#1e1b4b,55%,#09090b)] bg-[length:200%_100%] px-2.5 sm:px-4 py-1 sm:py-2 text-[11px] sm:text-xs font-sans font-semibold text-zinc-300 transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 shadow-sm ${className}`}
       {...props}
     >
-      {Icon && <Icon className="w-4 h-4 text-purple-400" />}
+      {Icon && <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-400" />}
       {children}
     </button>
   );

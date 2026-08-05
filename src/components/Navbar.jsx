@@ -30,17 +30,17 @@ export const Navbar = memo(function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#09090b]/90 border-b border-white/10 px-4 sm:px-6 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#09090b]/90 border-b border-white/10 px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
         {/* Brand Logo & Name */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#9b51e0] to-[#7b2cbf] text-white flex items-center justify-center font-unbounded font-black text-base shadow-md shadow-purple-500/20 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#9b51e0] to-[#7b2cbf] text-white flex items-center justify-center font-unbounded font-black text-xs sm:text-base shadow-md shadow-purple-500/20 shrink-0">
             {user?.user_metadata?.full_name ? user.user_metadata.full_name[0] : 'P'}
           </div>
-          <div>
-            <div className="font-unbounded text-xs font-bold tracking-widest text-[#9b51e0]">
+          <div className="min-w-0">
+            <div className="font-unbounded text-[10px] sm:text-xs font-bold tracking-widest text-[#9b51e0] truncate">
               PHYSIQUE OS
             </div>
-            <div className="text-[10px] text-zinc-400 font-sans tracking-wider truncate max-w-[140px] sm:max-w-none">
+            <div className="text-[8.5px] sm:text-[10px] text-zinc-400 font-sans tracking-wider truncate max-w-[110px] sm:max-w-none">
               {user?.user_metadata?.full_name || 'Adhayan Sharma'}
             </div>
           </div>
