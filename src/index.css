@@ -48,6 +48,15 @@
   --radius: 0.75rem;
 }
 
+@layer utilities {
+  .gpu-hardware {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+    will-change: transform, opacity;
+  }
+}
+
 @layer base {
   * {
     border-color: rgba(255, 255, 255, 0.08) !important;
@@ -82,4 +91,19 @@
 .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 9999px; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(155, 81, 224, 0.4); border-radius: 9999px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(155, 81, 224, 0.8); }
+
+@keyframes stepFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-step-fade {
+  animation: stepFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
 

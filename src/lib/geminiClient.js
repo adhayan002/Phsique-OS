@@ -31,10 +31,23 @@ export function isGeminiConnected() {
 }
 
 export const OPENROUTER_FREE_MODELS = [
-  'openai/gpt-oss-20b:free'
+  'nvidia/nemotron-3-super-120b-a12b:free',
+  'poolside/laguna-s-2.1:free',
+  'inclusionai/ling-3.0-flash:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'cohere/north-mini-code:free',
+  'poolside/laguna-xs-2.1:free',
+  'nvidia/nemotron-3-nano-30b-a3b:free',
+  'nvidia/nemotron-3-nano-omni:free',
+  'google/gemma-4-26b-a4b:free',
+  'openai/gpt-oss-20b:free',
+  'nvidia/nemotron-nano-12b-2-vl:free',
 ];
 
 export const GEMINI_FALLBACK_MODELS = [
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
   'gemini-3.6-flash',
   'gemini-3.5-flash',
   'gemini-3.5-flash-lite',
@@ -63,13 +76,13 @@ function parseJsonSafely(input) {
   }
 }
 
-// Helper: Call Gemini Direct REST API (25-second timeout per model)
+// Helper: Call Gemini Direct REST API (1.5-second timeout per model)
 async function callGeminiDirectAI(systemContext, userPrompt, isJson = false) {
   if (!GEMINI_API_KEY) return null;
 
   for (const model of GEMINI_FALLBACK_MODELS) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
     const requestBody = {
@@ -81,7 +94,7 @@ async function callGeminiDirectAI(systemContext, userPrompt, isJson = false) {
       ],
       generationConfig: {
         temperature: isJson ? 0.3 : 0.7,
-        maxOutputTokens: 8192,
+        maxOutputTokens: 4096,
       },
     };
 
@@ -98,23 +111,22 @@ async function callGeminiDirectAI(systemContext, userPrompt, isJson = false) {
       if (response.ok) {
         const data = await response.json();
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (text) return text;
+        if (text) return { text, model };
       }
     } catch (e) {
       clearTimeout(timeoutId);
-      console.warn(`Gemini model ${model} direct fetch failed or timed out:`, e);
     }
   }
   return null;
 }
 
-// Helper: Call OpenRouter API with free models array (25-second timeout per model)
+// Helper: Call OpenRouter API with free models array (1.5-second timeout per model)
 async function callOpenRouterAI(messages, isJson = false) {
   if (!OPENROUTER_API_KEY) return null;
 
   for (const model of OPENROUTER_FREE_MODELS) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
 
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -129,7 +141,7 @@ async function callOpenRouterAI(messages, isJson = false) {
           model,
           messages,
           temperature: isJson ? 0.3 : 0.7,
-          max_tokens: 8192,
+          max_tokens: 4096,
         }),
         signal: controller.signal,
       });
@@ -140,19 +152,15 @@ async function callOpenRouterAI(messages, isJson = false) {
         const data = await response.json();
         const content = data.choices?.[0]?.message?.content;
         if (content) return { content, model };
-      } else {
-        const errText = await response.text();
-        console.warn(`OpenRouter model ${model} error:`, errText);
       }
     } catch (err) {
       clearTimeout(timeoutId);
-      console.warn(`OpenRouter model ${model} fetch failed or timed out:`, err);
     }
   }
   return null;
 }
 
-// Calls Gemini Direct REST API first, then falls back to OpenRouter Free Models
+// Calls OpenRouter Free Models first, then falls back to Gemini Direct REST API
 export async function askGeminiCoach(userPrompt, appContext = {}) {
   const userName = appContext.userName || 'User';
   const currentWeight = appContext.currentWeight || 86;
@@ -199,17 +207,7 @@ COACH INSTRUCTIONS & LANGUAGE QUALITY RULES:
 - Focus on muscle retention, fat loss/gain rate, progressive overload, sleep recovery, budget optimization, and meal timing.
 `;
 
-  // 1. Try Gemini Direct REST API first if Gemini Key exists
-  if (GEMINI_API_KEY) {
-    const directResult = await callGeminiDirectAI(systemContext, userPrompt);
-    if (directResult) {
-      const sanitized = sanitizeDietPreference(directResult, dietPreference, suppsListStr);
-      const note = `[MODEL:google/gemini-3.6-flash via Direct REST]\n\n`;
-      return note + sanitized;
-    }
-  }
-
-  // 2. Fallback to OpenRouter Free Models if OpenRouter Key exists
+  // 1. Try OpenRouter Free Models first if OpenRouter Key exists
   if (OPENROUTER_API_KEY) {
     const messages = [
       { role: 'system', content: systemContext },
@@ -219,8 +217,18 @@ COACH INSTRUCTIONS & LANGUAGE QUALITY RULES:
     const content = extractRawText(routerRes);
     if (content) {
       const sanitized = sanitizeDietPreference(content, dietPreference, suppsListStr);
-      const modelSlug = routerRes?.model || 'openai/gpt-4o-mini';
+      const modelSlug = routerRes?.model || 'nvidia/nemotron-3-ultra:free';
       const note = `[MODEL:${modelSlug} via OpenRouter]\n\n`;
+      return note + sanitized;
+    }
+  }
+
+  // 2. Fallback to Gemini Direct REST API if Gemini Key exists
+  if (GEMINI_API_KEY) {
+    const directResult = await callGeminiDirectAI(systemContext, userPrompt);
+    if (directResult && directResult.text) {
+      const sanitized = sanitizeDietPreference(directResult.text, dietPreference, suppsListStr);
+      const note = `[MODEL:google/${directResult.model} via Direct REST]\n\n`;
       return note + sanitized;
     }
   }
@@ -369,22 +377,22 @@ Respond ONLY with a valid JSON object matching this schema without markdown code
 }
 `;
 
-  // 1. Try Gemini Direct REST API first
-  if (GEMINI_API_KEY) {
-    const directText = await callGeminiDirectAI('', prompt, true);
-    const parsedDirect = parseJsonSafely(directText);
-    if (parsedDirect) {
-      return sanitizeDietPreference(parsedDirect, dietPref, suppsStr);
-    }
-  }
-
-  // 2. Fallback to OpenRouter Free Models
+  // 1. Try OpenRouter Free Models first
   if (OPENROUTER_API_KEY) {
     const messages = [{ role: 'user', content: prompt }];
     const routerRes = await callOpenRouterAI(messages, true);
     const parsed = parseJsonSafely(routerRes);
     if (parsed) {
       return sanitizeDietPreference(parsed, dietPref, suppsStr);
+    }
+  }
+
+  // 2. Fallback to Gemini Direct REST API
+  if (GEMINI_API_KEY) {
+    const directText = await callGeminiDirectAI('', prompt, true);
+    const parsedDirect = parseJsonSafely(directText);
+    if (parsedDirect) {
+      return sanitizeDietPreference(parsedDirect, dietPref, suppsStr);
     }
   }
 
@@ -422,18 +430,18 @@ Respond ONLY with a valid JSON object matching this schema without markdown code
 }
 `;
 
-  // 1. Try Gemini Direct REST API first
-  if (GEMINI_API_KEY) {
-    const directText = await callGeminiDirectAI('', prompt, true);
-    const parsedDirect = parseJsonSafely(directText);
-    if (parsedDirect) return parsedDirect;
-  }
-
-  // 2. Fallback to OpenRouter Free Models
+  // 1. Try OpenRouter Free Models first
   if (OPENROUTER_API_KEY) {
     const routerRes = await callOpenRouterAI([{ role: 'user', content: prompt }], true);
     const parsed = parseJsonSafely(routerRes);
     if (parsed) return parsed;
+  }
+
+  // 2. Fallback to Gemini Direct REST API
+  if (GEMINI_API_KEY) {
+    const directText = await callGeminiDirectAI('', prompt, true);
+    const parsedDirect = parseJsonSafely(directText);
+    if (parsedDirect) return parsedDirect;
   }
 
   return null;
@@ -465,18 +473,18 @@ Respond ONLY with a valid JSON object matching this schema without markdown code
 }
 `;
 
-  // 1. Try Gemini Direct REST API first
-  if (GEMINI_API_KEY) {
-    const directText = await callGeminiDirectAI('', prompt, true);
-    const parsedDirect = parseJsonSafely(directText);
-    if (parsedDirect) return parsedDirect;
-  }
-
-  // 2. Fallback to OpenRouter Free Models
+  // 1. Try OpenRouter Free Models first
   if (OPENROUTER_API_KEY) {
     const routerRes = await callOpenRouterAI([{ role: 'user', content: prompt }], true);
     const parsed = parseJsonSafely(routerRes);
     if (parsed) return parsed;
+  }
+
+  // 2. Fallback to Gemini Direct REST API
+  if (GEMINI_API_KEY) {
+    const directText = await callGeminiDirectAI('', prompt, true);
+    const parsedDirect = parseJsonSafely(directText);
+    if (parsedDirect) return parsedDirect;
   }
 
   return null;
@@ -497,18 +505,18 @@ Respond ONLY with a valid JSON object matching this schema without markdown code
 }
 `;
 
-  // 1. Try Gemini Direct REST API first
-  if (GEMINI_API_KEY) {
-    const directText = await callGeminiDirectAI('', prompt, true);
-    const parsedDirect = parseJsonSafely(directText);
-    if (parsedDirect) return parsedDirect;
-  }
-
-  // 2. Fallback to OpenRouter Free Models
+  // 1. Try OpenRouter Free Models first
   if (OPENROUTER_API_KEY) {
     const routerRes = await callOpenRouterAI([{ role: 'user', content: prompt }], true);
     const parsed = parseJsonSafely(routerRes);
     if (parsed) return parsed;
+  }
+
+  // 2. Fallback to Gemini Direct REST API
+  if (GEMINI_API_KEY) {
+    const directText = await callGeminiDirectAI('', prompt, true);
+    const parsedDirect = parseJsonSafely(directText);
+    if (parsedDirect) return parsedDirect;
   }
 
   return null;
