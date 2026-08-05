@@ -378,14 +378,14 @@ export const GeminiCoachCard = memo(function GeminiCoachCard({
         {response ? (
           <div className="p-5 rounded-3xl bg-purple-950/20 border border-purple-500/30 space-y-4">
             <div className="flex items-center justify-between border-b border-purple-500/20 pb-3 gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Bot className="w-4 h-4 text-[#9b51e0] shrink-0" />
-                <span className="text-xs font-sans font-extrabold text-zinc-100 uppercase tracking-wider">
+                <span className="text-xs font-sans font-extrabold text-zinc-100 uppercase tracking-wider whitespace-nowrap">
                   Coach Zeus's Advice
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap shrink-0">
                   <Sparkles className="w-3 h-3 text-purple-400" />
-                  Model: {activeModelSlug}
+                  AI Coach Online
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
